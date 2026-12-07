@@ -42,6 +42,13 @@ const DEFAULT_CONFIG = /** @type {Config} */ {
         payoutConfirmations: 10,
         autoPayOutLimit: 5000000, // 50 NIM
         poolFee: 0.01, // 1%
+        adaptiveFee: {
+            enabled : false,
+            baseFee : 0.005,
+            percentStep : 0.20,
+            multiplier : 2.0,
+            offset : 0.0
+        },
         poolInfo: {
             description : "",
             websiteLink : "",

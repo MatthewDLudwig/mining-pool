@@ -40,6 +40,8 @@ class PoolService extends Nimiq.Observable {
             database: 'pool'
         });
 
+        Helper.checkAdaptiveFee(PoolService, this._config);
+
         this.consensus.blockchain.on('head-changed', (head) => this._synchronizer.push(async () => {
             await this._setBlockOnMainChain(head, head.height, true);
             await this._distributePayinsForBlock(head);
@@ -58,6 +60,8 @@ class PoolService extends Nimiq.Observable {
         if (block.minerAddr.equals(this.poolAddress)) {
             const blockId = await Helper.getStoreBlockId(this.connectionPool, block.hash(), block.height, block.timestamp);
             const [difficultyByUser, totalDifficulty] = await this._getLastNShares(block, this._config.pplnsBlocks);
+
+            this._config.poolFee = await Helper.getFeeForBlock(this._config, this.connectionPool, this.consensus, block.height);
             let payableBlockReward = Helper.getPayableBlockReward(this._config, block);
             Nimiq.Log.i(PoolService, `Distributing payable value of ${Nimiq.Policy.satoshisToCoins(payableBlockReward)} NIM to ${difficultyByUser.size} users`);
             for (const [userId, difficulty] of difficultyByUser) {

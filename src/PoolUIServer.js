@@ -10,15 +10,17 @@ const Helper = require('./Helper.js');
 const isFake = !!PoolServer.isFake;
 
 const QUERIES = {
-	currentStats : `SELECT  ROUND(SUM(CASE WHEN FROM_UNIXTIME(b.datetime) > NOW() - INTERVAL 10 MINUTE THEN s.difficulty ELSE 0 END) * POW(2, 16) / 3600) as hashrate0,
-							ROUND(SUM(CASE WHEN FROM_UNIXTIME(b.datetime) > NOW() - INTERVAL 1 HOUR THEN s.difficulty ELSE 0 END) * POW(2, 16) / 21600) as hashrate1,
-							ROUND(SUM(CASE WHEN FROM_UNIXTIME(b.datetime) > NOW() - INTERVAL 3 HOUR THEN s.difficulty ELSE 0 END) * POW(2, 16) / 86400) as hashrate3,
+	currentStats : `SELECT  ROUND(SUM(CASE WHEN FROM_UNIXTIME(b.datetime) > NOW() - INTERVAL 10 MINUTE THEN s.difficulty ELSE 0 END) * POW(2, 16) / 600) as hashrate0,
+							ROUND(SUM(CASE WHEN FROM_UNIXTIME(b.datetime) > NOW() - INTERVAL 1 HOUR THEN s.difficulty ELSE 0 END) * POW(2, 16) / 3600) as hashrate1,
+							ROUND(SUM(CASE WHEN FROM_UNIXTIME(b.datetime) > NOW() - INTERVAL 3 HOUR THEN s.difficulty ELSE 0 END) * POW(2, 16) / 10800) as hashrate3,
 							ROUND(SUM(CASE WHEN FROM_UNIXTIME(b.datetime) > NOW() - INTERVAL 6 HOUR THEN s.difficulty ELSE 0 END) * POW(2, 16) / 21600) as hashrate6,
 							ROUND(SUM(CASE WHEN FROM_UNIXTIME(b.datetime) > NOW() - INTERVAL 24 HOUR THEN s.difficulty ELSE 0 END) * POW(2, 16) / 86400) as hashrate24
 						FROM shares s JOIN user u on u.id = s.user JOIN block b on b.id = s.prev_block WHERE
 							FROM_UNIXTIME(b.datetime) > NOW() - INTERVAL 24 HOUR;`,
 	statsForDevices : `SELECT s.device as deviceID,
 							u.address as address,
+							ROUND(SUM(CASE WHEN FROM_UNIXTIME(b.datetime) > NOW() - INTERVAL 10 MINUTE THEN s.difficulty ELSE 0 END) * POW(2, 16) / 600) as hashrate0,
+							CAST(SUM(CASE WHEN FROM_UNIXTIME(b.datetime) > NOW() - INTERVAL 10 MINUTE THEN s.count ELSE 0 END) AS UNSIGNED) as shares0,
 							ROUND(SUM(CASE WHEN FROM_UNIXTIME(b.datetime) > NOW() - INTERVAL 1 HOUR THEN s.difficulty ELSE 0 END) * POW(2, 16) / 3600) as hashrate1,
 							CAST(SUM(CASE WHEN FROM_UNIXTIME(b.datetime) > NOW() - INTERVAL 1 HOUR THEN s.count ELSE 0 END) AS UNSIGNED) as shares1,
 							ROUND(SUM(CASE WHEN FROM_UNIXTIME(b.datetime) > NOW() - INTERVAL 6 HOUR THEN s.difficulty ELSE 0 END) * POW(2, 16) / 21600) as hashrate6,
@@ -28,6 +30,8 @@ const QUERIES = {
 						FROM shares s JOIN user u on u.id = s.user JOIN block b on b.id = s.prev_block WHERE
 							FROM_UNIXTIME(b.datetime) > NOW() - INTERVAL 24 HOUR GROUP BY device WITH ROLLUP;`,
 	statsForAddresses : `SELECT u.address as address,
+							ROUND(SUM(CASE WHEN FROM_UNIXTIME(b.datetime) > NOW() - INTERVAL 10 MINUTE THEN s.difficulty ELSE 0 END) * POW(2, 16) / 600) as hashrate0,
+							CAST(SUM(CASE WHEN FROM_UNIXTIME(b.datetime) > NOW() - INTERVAL 10 MINUTE THEN s.count ELSE 0 END) AS UNSIGNED) as shares0,
 							ROUND(SUM(CASE WHEN FROM_UNIXTIME(b.datetime) > NOW() - INTERVAL 1 HOUR THEN s.difficulty ELSE 0 END) * POW(2, 16) / 3600) as hashrate1,
 							CAST(SUM(CASE WHEN FROM_UNIXTIME(b.datetime) > NOW() - INTERVAL 1 HOUR THEN s.count ELSE 0 END) AS UNSIGNED) as shares1,
 							ROUND(SUM(CASE WHEN FROM_UNIXTIME(b.datetime) > NOW() - INTERVAL 6 HOUR THEN s.difficulty ELSE 0 END) * POW(2, 16) / 21600) as hashrate6,
@@ -37,6 +41,8 @@ const QUERIES = {
 						FROM shares s JOIN user u on u.id = s.user JOIN block b on b.id = s.prev_block WHERE
 							FROM_UNIXTIME(b.datetime) > NOW() - INTERVAL 24 HOUR GROUP BY address WITH ROLLUP;`,
 	statsForAddress : `SELECT u.address as address,
+							ROUND(SUM(CASE WHEN FROM_UNIXTIME(b.datetime) > NOW() - INTERVAL 10 MINUTE THEN s.difficulty ELSE 0 END) * POW(2, 16) / 600) as hashrate0,
+							CAST(SUM(CASE WHEN FROM_UNIXTIME(b.datetime) > NOW() - INTERVAL 10 MINUTE THEN s.count ELSE 0 END) AS UNSIGNED) as shares0,
 							ROUND(SUM(CASE WHEN FROM_UNIXTIME(b.datetime) > NOW() - INTERVAL 1 HOUR THEN s.difficulty ELSE 0 END) * POW(2, 16) / 3600) as hashrate1,
 							CAST(SUM(CASE WHEN FROM_UNIXTIME(b.datetime) > NOW() - INTERVAL 1 HOUR THEN s.count ELSE 0 END) AS UNSIGNED) as shares1,
 							ROUND(SUM(CASE WHEN FROM_UNIXTIME(b.datetime) > NOW() - INTERVAL 6 HOUR THEN s.difficulty ELSE 0 END) * POW(2, 16) / 21600) as hashrate6,
@@ -46,6 +52,8 @@ const QUERIES = {
 						FROM shares s JOIN user u on u.id = s.user JOIN block b on b.id = s.prev_block WHERE
 							address=? AND FROM_UNIXTIME(b.datetime) > NOW() - INTERVAL 24 HOUR GROUP BY user;`,
 	devicesForAddress : `SELECT s.device as deviceID,
+							ROUND(SUM(CASE WHEN FROM_UNIXTIME(b.datetime) > NOW() - INTERVAL 10 MINUTE THEN s.difficulty ELSE 0 END) * POW(2, 16) / 600) as hashrate0,
+							CAST(SUM(CASE WHEN FROM_UNIXTIME(b.datetime) > NOW() - INTERVAL 10 MINUTE THEN s.count ELSE 0 END) AS UNSIGNED) as shares0,
 							ROUND(SUM(CASE WHEN FROM_UNIXTIME(b.datetime) > NOW() - INTERVAL 1 HOUR THEN s.difficulty ELSE 0 END) * POW(2, 16) / 3600) as hashrate1,
 							CAST(SUM(CASE WHEN FROM_UNIXTIME(b.datetime) > NOW() - INTERVAL 1 HOUR THEN s.count ELSE 0 END) AS UNSIGNED) as shares1,
 							ROUND(SUM(CASE WHEN FROM_UNIXTIME(b.datetime) > NOW() - INTERVAL 6 HOUR THEN s.difficulty ELSE 0 END) * POW(2, 16) / 21600) as hashrate6,
@@ -58,6 +66,7 @@ const QUERIES = {
 	blocksMinedForever : `SELECT main_chain as mainChain, count(distinct p.block) AS blockCount FROM block b JOIN payin p ON p.block = b.id GROUP BY b.main_chain;`,
 	blocksMined24Hours : `SELECT main_chain as mainChain, count(distinct p.block) AS blockCount FROM block b JOIN payin p ON p.block = b.id WHERE FROM_UNIXTIME(b.datetime) > NOW() - INTERVAL 24 HOUR GROUP BY b.main_chain;`,
 	blocksMinedList : `SELECT height, hash, datetime, height <= ? AS confirmed FROM payin p INNER JOIN block b ON p.block=b.id WHERE main_chain=1 GROUP BY height ORDER BY height DESC LIMIT 50;`,
+	historyBlocks : `SELECT height FROM block WHERE (height%60=0 AND height<(SELECT MAX(height)-60 FROM block)) OR height=(SELECT MAX(height) FROM block) ORDER BY datetime DESC LIMIT 24`,
 	hashrateHistory : `SELECT datetime AS time, (SELECT ROUND(SUM(CASE WHEN FROM_UNIXTIME(a.datetime) > FROM_UNIXTIME(b.datetime) - INTERVAL 1 HOUR THEN s.difficulty ELSE 0 END) * POW(2, 16) / 3600) FROM shares s JOIN block a ON s.prev_block=a.id WHERE FROM_UNIXTIME(a.datetime) < FROM_UNIXTIME(b.datetime) AND FROM_UNIXTIME(a.datetime) > FROM_UNIXTIME(b.datetime) - INTERVAL 1 HOUR) AS avgHR FROM block b WHERE (height%60=0 AND height<(SELECT MAX(height)-60 FROM block)) OR height=(SELECT MAX(height) FROM block) ORDER BY datetime DESC LIMIT 24`,
 	minerHistory : `SELECT datetime AS time, (SELECT ROUND(SUM(CASE WHEN FROM_UNIXTIME(a.datetime) > FROM_UNIXTIME(b.datetime) - INTERVAL 1 HOUR THEN s.difficulty ELSE 0 END) * POW(2, 16) / 3600) FROM shares s JOIN block a ON s.prev_block=a.id JOIN user u ON u.id=s.user WHERE u.address=? AND FROM_UNIXTIME(a.datetime) < FROM_UNIXTIME(b.datetime) AND FROM_UNIXTIME(a.datetime) > FROM_UNIXTIME(b.datetime) - INTERVAL 1 HOUR GROUP BY user) AS avgHR FROM block b WHERE (height%60=0 AND height<(SELECT MAX(height)-60 FROM block)) OR height=(SELECT MAX(height) FROM block) ORDER BY datetime DESC LIMIT 24`,
 	minerTotalPayedOut : `SELECT SUM(amount) as amount FROM payout p JOIN user u ON u.id=p.user WHERE u.address=? GROUP BY address`,
@@ -81,6 +90,8 @@ class PoolUIServer extends PoolServer {
 			password: "",
 			database: "pool"
 		});
+
+		Helper.checkAdaptiveFee(PoolUIServer, this.config);
 	}
 
 	async startServer(...args) {
@@ -129,7 +140,9 @@ class PoolUIServer extends PoolServer {
 			}, {
 				name : "Pool Config",
 				path : "/api/pool/config",
-				runs : (req, res) => {
+				runs : async (req, res) => {
+					let poolFee = await Helper.getFeeForBlock(poolServer.config, poolServer.connectionPool, poolServer.consensus, poolServer.consensus.blockchain.height);
+
 					let obj = {
 						name : poolServer.name,
 						address : poolServer.poolAddress.toUserFriendlyAddress(),
@@ -138,7 +151,7 @@ class PoolUIServer extends PoolServer {
 						description : poolServer.config.poolInfo.description,
 						website : poolServer.config.poolInfo.websiteLink,
 						community : poolServer.config.poolInfo.communityLink,
-						fees : (poolServer.config.poolFee * 100).toFixed(2) + "%",
+						fees : (poolFee * 100).toFixed(2) + "%",
 						payouts : poolServer.config.poolInfo.payoutType + " payouts " + poolServer.config.poolInfo.payoutFrequency + (poolServer.config.poolInfo.payoutFrequency ? " " : "") + "for balances over " + (poolServer.config.autoPayOutLimit / 100000).toFixed(2) + " NIM",
 						supportsNano : poolServer.config.poolInfo.supportsNano
 					};
@@ -177,6 +190,12 @@ class PoolUIServer extends PoolServer {
 				runs : async (req, res) => {
 					let historyHR = null;
 
+					let relevantBlocks = (await poolServer.queryDB(QUERIES.historyBlocks)).map(it => {
+						return Helper.getFeeForBlock(poolServer.config, poolServer.connectionPool, poolServer.consensus, it.height);
+					});
+					relevantBlocks.reverse();
+					let historyFee = await Promise.all(relevantBlocks);
+
 					let now = Date.now();
 					if (now - lastHRHistory.time > (1000 * 60 * 15)) {
 						historyHR = (await poolServer.queryDB(QUERIES.hashrateHistory)).map(it => {
@@ -192,7 +211,8 @@ class PoolUIServer extends PoolServer {
 					}
 
 					let obj = {
-						hashrate : historyHR
+						hashrate : historyHR,
+						fees : historyFee
 					};
 
 					replyToRequest(res, obj);
@@ -242,7 +262,8 @@ class PoolUIServer extends PoolServer {
 							address : PoolUIServer.parseAddress(it.address).toUserFriendlyAddress(),
 							stats24 : { hash : it.hashrate24 , shares : it.shares24 },
 							stats6  : { hash : it.hashrate6  , shares : it.shares6  },
-							stats1  : { hash : it.hashrate1  , shares : it.shares1  }
+							stats1  : { hash : it.hashrate1  , shares : it.shares1  },
+							stats  : { hash : it.hashrate0  , shares : it.shares0  }
 						};
 					});
 
@@ -265,7 +286,8 @@ class PoolUIServer extends PoolServer {
 							deviceID : it.deviceID,
 							stats24 : { hash : it.hashrate24 , shares : it.shares24 },
 							stats6  : { hash : it.hashrate6  , shares : it.shares6  },
-							stats1  : { hash : it.hashrate1  , shares : it.shares1  }
+							stats1  : { hash : it.hashrate1  , shares : it.shares1  },
+							stats  : { hash : it.hashrate0  , shares : it.shares0  }
 						};
 					});
 

@@ -39,6 +39,9 @@ class PoolPayout extends Nimiq.Observable {
             password: this._mySqlPsw,
             database: 'pool'
         });
+
+		Helper.checkAdaptiveFee(PoolPayout, this._config);
+
         this.consensus.on('established', async () => {
             await this._processPayouts();
             this._timers.resetTimeout('wait-for-relayed', this._quit.bind(this), 30000);
@@ -189,9 +192,11 @@ class PoolPayout extends Nimiq.Observable {
                 Nimiq.Log.e(PoolPayout, `Wrong miner address in block ${block.hash()} ${block.minerAddr} != ${this.wallet.address}`);
                 return false;
             }
+
+            this._config.poolFee = await Helper.getFeeForBlock(this._config, this.connectionPool, this.consensus, block.height);
             const payableBlockReward = Helper.getPayableBlockReward(this._config, block);
             if (row.payin_sum > payableBlockReward) {
-                Nimiq.Log.e(PoolPayout, `Stored payins are greater than the payable block reward for block ${block.hash()}`);
+                Nimiq.Log.e(PoolPayout, `Stored payins are greater than the payable block reward for block ${block.hash()} (#${block.height} ${row.payin_sum} > ${payableBlockReward})`);
                 return false;
             }
         }
